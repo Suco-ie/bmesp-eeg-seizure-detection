@@ -1,0 +1,25 @@
+{
+  "rendered_utc": "2026-12-25T05:59:50Z",
+  "render_seconds": 3.07,
+  "repository_url": "https://github.com/Suco-ie/bmesp-eeg-seizure-detection",
+  "documents": [
+    {
+      "file": "BMSP_Course_Design_Report_2315102002.pdf",
+      "pages": 17,
+      "bytes": 1178273,
+      "missing": [],
+      "cjk_characters": 0,
+      "images": 8,
+      "links": 2
+    },
+    {
+      "file": "BMSP_Code_Documentation_README_2315102002.pdf",
+      "pages": 7,
+      "bytes": 242239,
+      "missing": [],
+      "cjk_characters": 0,
+      "images": 0,
+      "links": 2
+    }
+  ]
+}

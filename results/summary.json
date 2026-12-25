@@ -1,0 +1,504 @@
+{
+  "study": {
+    "title": "Interpretable EEG Seizure Detection with Recording-Disjoint Validation",
+    "random_seed": 42,
+    "bootstrap_draws": 2000
+  },
+  "dataset": {
+    "segments": 11500,
+    "samples_per_segment": 178,
+    "sampling_frequency_hz": 173.61,
+    "nominal_segment_duration_s": 1.0252865618339957,
+    "raw_class_counts": {
+      "1": 2300,
+      "2": 2300,
+      "3": 2300,
+      "4": 2300,
+      "5": 2300
+    },
+    "binary_counts": {
+      "non_seizure": 9200,
+      "seizure": 2300
+    },
+    "seizure_prevalence": 0.2,
+    "recordings": 500,
+    "segments_per_recording": [
+      23
+    ],
+    "recordings_by_raw_class": {
+      "1": 100,
+      "2": 100,
+      "3": 100,
+      "4": 100,
+      "5": 100
+    },
+    "missing_values": 0,
+    "duplicate_identifiers": 0,
+    "minimum_amplitude": -1885.0,
+    "maximum_amplitude": 2047.0
+  },
+  "input_file": {
+    "path": "data/raw/Epileptic Seizure Recognition.csv",
+    "sha256": "5ac55c71de5df20d2f47c39300c5b61df18ac5d1c40315e586310b794c32a98b",
+    "csv_bytes": 7623837
+  },
+  "preprocessing": {
+    "type": "zero-phase Butterworth band-pass",
+    "implementation": "scipy.signal.butter(output='sos') + scipy.signal.sosfiltfilt",
+    "sampling_frequency_hz": 173.61,
+    "low_cut_hz": 0.5,
+    "high_cut_hz": 40.0,
+    "prototype_order": 4,
+    "forward_backward": true,
+    "segment_mean_after_filtering": "numerically zero (per-segment mean subtraction after filtering)",
+    "artifact_rejection": "none; all validated segments were retained"
+  },
+  "features": {
+    "n_time": 19,
+    "n_spectral": 18,
+    "n_total": 37,
+    "time_features": [
+      "mean_abs",
+      "rms",
+      "median_abs_deviation",
+      "skewness",
+      "kurtosis",
+      "iqr",
+      "peak_to_peak",
+      "max_abs",
+      "crest_factor",
+      "form_factor",
+      "zero_crossing_rate",
+      "hjorth_activity",
+      "hjorth_mobility",
+      "hjorth_complexity",
+      "mean_abs_diff",
+      "log_teager_mean_abs",
+      "log_teager_std",
+      "autocorrelation_lag1",
+      "energy_entropy"
+    ],
+    "spectral_features": [
+      "log_total_power",
+      "log_delta_power",
+      "log_theta_power",
+      "log_alpha_power",
+      "log_beta_power",
+      "log_gamma_power",
+      "relative_delta_power",
+      "relative_theta_power",
+      "relative_alpha_power",
+      "relative_beta_power",
+      "relative_gamma_power",
+      "spectral_centroid_hz",
+      "spectral_bandwidth_hz",
+      "spectral_entropy",
+      "spectral_rolloff95_hz",
+      "dominant_frequency_hz",
+      "spectral_flatness",
+      "beta_gamma_to_slow_ratio"
+    ]
+  },
+  "evaluation": {
+    "primary": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) on 500 reconstructed recordings",
+    "leakage_control": "no recording contributes to both training and validation within a fold",
+    "leakage_benchmark": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42) on rows",
+    "thresholds": {
+      "probability_models": 0.5,
+      "svm_decision_function": 0.0
+    },
+    "confidence_intervals": "95% percentile intervals from 2,000 recording-cluster bootstrap resamples"
+  },
+  "models": {
+    "logreg": "StandardScaler -> LogisticRegression(C=1, L2, lbfgs, balanced)",
+    "svm": "StandardScaler -> SVC(RBF, C=1, gamma=scale, balanced); decision-function threshold 0",
+    "rf": "RandomForestClassifier(400 trees, min_samples_leaf=2, max_features=sqrt, balanced_subsample)"
+  },
+  "main_results": {
+    "logreg": {
+      "display_name": "Logistic regression",
+      "threshold": 0.5,
+      "metrics": {
+        "accuracy": 0.9724347826086956,
+        "balanced_accuracy": 0.9697282608695652,
+        "sensitivity_recall": 0.9652173913043478,
+        "specificity": 0.9742391304347826,
+        "precision_ppv": 0.9035409035409036,
+        "f1": 0.9333613622030692,
+        "roc_auc": 0.9940696124763705,
+        "average_precision": 0.9820710380813334,
+        "brier": 0.022207912006570456,
+        "tn": 8963,
+        "fp": 237,
+        "fn": 80,
+        "tp": 2220
+      },
+      "ci95_cluster_bootstrap": {
+        "f1": [
+          0.9040923195889147,
+          0.9565774441445949
+        ],
+        "balanced_accuracy": [
+          0.9550883737723714,
+          0.981253629400069
+        ],
+        "sensitivity_recall": [
+          0.938647342995169,
+          0.984917553978113
+        ],
+        "specificity": [
+          0.9621456250932731,
+          0.9843978691347396
+        ],
+        "roc_auc": [
+          0.9889458745811887,
+          0.9975331458773534
+        ],
+        "average_precision": [
+          0.9661667518594211,
+          0.9924814108354324
+        ]
+      },
+      "fold_fit_seconds": [
+        0.030622499998571584,
+        0.029980200000863988,
+        0.030591300001105992,
+        0.03186179999829619,
+        0.02773489999890444
+      ],
+      "total_cv_seconds": 14.235599499999807
+    },
+    "svm": {
+      "display_name": "RBF SVM",
+      "threshold": 0.0,
+      "metrics": {
+        "accuracy": 0.9760869565217392,
+        "balanced_accuracy": 0.9726630434782608,
+        "sensitivity_recall": 0.9669565217391304,
+        "specificity": 0.9783695652173913,
+        "precision_ppv": 0.9178704085843995,
+        "f1": 0.9417742959983062,
+        "roc_auc": 0.9938611531190925,
+        "average_precision": 0.9734137298943999,
+        "brier": null,
+        "tn": 9001,
+        "fp": 199,
+        "fn": 76,
+        "tp": 2224
+      },
+      "ci95_cluster_bootstrap": {
+        "f1": [
+          0.9153970712024373,
+          0.9627976192368497
+        ],
+        "balanced_accuracy": [
+          0.9586251486230236,
+          0.9832272744309445
+        ],
+        "sensitivity_recall": [
+          0.940955943370131,
+          0.9858128712107578
+        ],
+        "specificity": [
+          0.9670569636137539,
+          0.9875636233750461
+        ],
+        "roc_auc": [
+          0.9887733965119211,
+          0.9977173622595149
+        ],
+        "average_precision": [
+          0.9506415275588451,
+          0.9896055783469524
+        ]
+      },
+      "fold_fit_seconds": [
+        0.15781210000204737,
+        0.16552369999772054,
+        0.15676729999904637,
+        0.1493917000007059,
+        0.17018139999709092
+      ],
+      "total_cv_seconds": 14.997364200000447
+    },
+    "rf": {
+      "display_name": "Random forest",
+      "threshold": 0.5,
+      "metrics": {
+        "accuracy": 0.9789565217391304,
+        "balanced_accuracy": 0.9664673913043478,
+        "sensitivity_recall": 0.9456521739130435,
+        "specificity": 0.9872826086956522,
+        "precision_ppv": 0.9489528795811518,
+        "f1": 0.9472996515679443,
+        "roc_auc": 0.9951311672967863,
+        "average_precision": 0.9859761996994362,
+        "brier": 0.016197794929979147,
+        "tn": 9083,
+        "fp": 117,
+        "fn": 125,
+        "tp": 2175
+      },
+      "ci95_cluster_bootstrap": {
+        "f1": [
+          0.9231123270546973,
+          0.9667928101330975
+        ],
+        "balanced_accuracy": [
+          0.949347727752408,
+          0.9799097307533005
+        ],
+        "sensitivity_recall": [
+          0.91220694799659,
+          0.9713053359683794
+        ],
+        "specificity": [
+          0.9790288595675425,
+          0.9939702467549199
+        ],
+        "roc_auc": [
+          0.989103279000401,
+          0.9986124667492763
+        ],
+        "average_precision": [
+          0.9720423616380788,
+          0.9949997593904633
+        ]
+      },
+      "fold_fit_seconds": [
+        0.9852830999989237,
+        0.989564600000449,
+        0.9683537000018987,
+        0.9427419999992708,
+        1.012132300002122
+      ],
+      "total_cv_seconds": 18.598706900000252
+    }
+  },
+  "leakage_comparison": {
+    "row_level_random_split": {
+      "accuracy": 0.9837391304347826,
+      "balanced_accuracy": 0.9733695652173913,
+      "sensitivity_recall": 0.9560869565217391,
+      "specificity": 0.9906521739130435,
+      "precision_ppv": 0.962363238512035,
+      "f1": 0.9592148309705562,
+      "roc_auc": 0.9973882797731569,
+      "average_precision": 0.9918791662819549,
+      "brier": 0.0127596627961121,
+      "tn": 9114,
+      "fp": 86,
+      "fn": 101,
+      "tp": 2199
+    },
+    "recording_disjoint": {
+      "accuracy": 0.9789565217391304,
+      "balanced_accuracy": 0.9664673913043478,
+      "sensitivity_recall": 0.9456521739130435,
+      "specificity": 0.9872826086956522,
+      "precision_ppv": 0.9489528795811518,
+      "f1": 0.9472996515679443,
+      "roc_auc": 0.9951311672967863,
+      "average_precision": 0.9859761996994362,
+      "brier": 0.016197794929979147,
+      "tn": 9083,
+      "fp": 117,
+      "fn": 125,
+      "tp": 2175
+    },
+    "gaps_row_minus_group": {
+      "accuracy": 0.0047826086956521685,
+      "balanced_accuracy": 0.006902173913043486,
+      "sensitivity_recall": 0.01043478260869568,
+      "specificity": 0.0033695652173912904,
+      "precision_ppv": 0.01341035893088316,
+      "f1": 0.011915179402611886,
+      "roc_auc": 0.002257112476370615,
+      "average_precision": 0.005902966582518765
+    }
+  },
+  "class_weight_comparison": {
+    "logreg": {
+      "unweighted": {
+        "accuracy": 0.975304347826087,
+        "balanced_accuracy": 0.9586413043478261,
+        "sensitivity_recall": 0.9308695652173913,
+        "specificity": 0.9864130434782609,
+        "precision_ppv": 0.9448367166813769,
+        "f1": 0.9378011388523873,
+        "roc_auc": 0.9942182419659736,
+        "average_precision": 0.9823646807214648,
+        "brier": 0.0184527483403074,
+        "tn": 9075,
+        "fp": 125,
+        "fn": 159,
+        "tp": 2141
+      },
+      "balanced": {
+        "accuracy": 0.9724347826086956,
+        "balanced_accuracy": 0.9697282608695652,
+        "sensitivity_recall": 0.9652173913043478,
+        "specificity": 0.9742391304347826,
+        "precision_ppv": 0.9035409035409036,
+        "f1": 0.9333613622030692,
+        "roc_auc": 0.9940696124763705,
+        "average_precision": 0.9820710380813334,
+        "brier": 0.022207912006570456,
+        "tn": 8963,
+        "fp": 237,
+        "fn": 80,
+        "tp": 2220
+      }
+    },
+    "rf": {
+      "unweighted": {
+        "accuracy": 0.9790434782608696,
+        "balanced_accuracy": 0.9652173913043478,
+        "sensitivity_recall": 0.9421739130434783,
+        "specificity": 0.9882608695652174,
+        "precision_ppv": 0.9525274725274725,
+        "f1": 0.9473224043715847,
+        "roc_auc": 0.9953239603024575,
+        "average_precision": 0.98612920744244,
+        "brier": 0.016203367295099323,
+        "tn": 9092,
+        "fp": 108,
+        "fn": 133,
+        "tp": 2167
+      },
+      "balanced": {
+        "accuracy": 0.9789565217391304,
+        "balanced_accuracy": 0.9664673913043478,
+        "sensitivity_recall": 0.9456521739130435,
+        "specificity": 0.9872826086956522,
+        "precision_ppv": 0.9489528795811518,
+        "f1": 0.9472996515679443,
+        "roc_auc": 0.9951311672967863,
+        "average_precision": 0.9859761996994362,
+        "brier": 0.016197794929979147,
+        "tn": 9083,
+        "fp": 117,
+        "fn": 125,
+        "tp": 2175
+      }
+    }
+  },
+  "feature_ablation": {
+    "time_only": {
+      "n_features": 19,
+      "metrics": {
+        "accuracy": 0.9750434782608696,
+        "balanced_accuracy": 0.9612499999999999,
+        "sensitivity_recall": 0.9382608695652174,
+        "specificity": 0.9842391304347826,
+        "precision_ppv": 0.9370386452453322,
+        "f1": 0.9376493591136216,
+        "roc_auc": 0.9947780718336485,
+        "average_precision": 0.9826601302373319,
+        "brier": 0.01907867754506211,
+        "tn": 9055,
+        "fp": 145,
+        "fn": 142,
+        "tp": 2158
+      }
+    },
+    "spectral_only": {
+      "n_features": 18,
+      "metrics": {
+        "accuracy": 0.9745217391304348,
+        "balanced_accuracy": 0.9589673913043478,
+        "sensitivity_recall": 0.9330434782608695,
+        "specificity": 0.9848913043478261,
+        "precision_ppv": 0.9391684901531728,
+        "f1": 0.9360959651035987,
+        "roc_auc": 0.9930965737240077,
+        "average_precision": 0.9804603222548742,
+        "brier": 0.020482981287984914,
+        "tn": 9061,
+        "fp": 139,
+        "fn": 154,
+        "tp": 2146
+      }
+    },
+    "combined": {
+      "n_features": 37,
+      "metrics": {
+        "accuracy": 0.9789565217391304,
+        "balanced_accuracy": 0.9664673913043478,
+        "sensitivity_recall": 0.9456521739130435,
+        "specificity": 0.9872826086956522,
+        "precision_ppv": 0.9489528795811518,
+        "f1": 0.9472996515679443,
+        "roc_auc": 0.9951311672967863,
+        "average_precision": 0.9859761996994362,
+        "brier": 0.016197794929979147,
+        "tn": 9083,
+        "fp": 117,
+        "fn": 125,
+        "tp": 2175
+      }
+    }
+  },
+  "error_analysis": {
+    "positive_recording_recall": {
+      "min": 0.0,
+      "q25": 0.9891304347826086,
+      "median": 1.0,
+      "q75": 1.0,
+      "max": 1.0,
+      "perfect_recordings": 75,
+      "zero_recall_recordings": 1
+    },
+    "negative_recording_specificity": {
+      "median": 1.0,
+      "perfect_recordings": 375
+    },
+    "error_rates_by_raw_class": [
+      {
+        "raw_label": 1,
+        "n_segments": 2300,
+        "error_metric": "false_negative_rate",
+        "error_rate": 0.05434782608695654
+      },
+      {
+        "raw_label": 2,
+        "n_segments": 2300,
+        "error_metric": "false_positive_rate",
+        "error_rate": 0.03739130434782609
+      },
+      {
+        "raw_label": 3,
+        "n_segments": 2300,
+        "error_metric": "false_positive_rate",
+        "error_rate": 0.009130434782608696
+      },
+      {
+        "raw_label": 4,
+        "n_segments": 2300,
+        "error_metric": "false_positive_rate",
+        "error_rate": 0.004347826086956522
+      },
+      {
+        "raw_label": 5,
+        "n_segments": 2300,
+        "error_metric": "false_positive_rate",
+        "error_rate": 0.0
+      }
+    ]
+  },
+  "runtime": {
+    "pipeline_seconds": 69.93052320000061
+  },
+  "software": {
+    "python": "3.13.2",
+    "numpy": "2.2.3",
+    "scipy": "1.16.0",
+    "pandas": "2.3.0",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.4.2",
+    "threadpoolctl": "3.5.0",
+    "matplotlib": "3.10.1",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "generated_utc": "2026-12-24T10:59:27+00:00"
+}

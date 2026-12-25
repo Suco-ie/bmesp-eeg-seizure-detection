@@ -1,0 +1,6 @@
+raw_label,n_segments,error_metric,error_rate
+1,2300,false_negative_rate,0.05434782608695654
+2,2300,false_positive_rate,0.03739130434782609
+3,2300,false_positive_rate,0.009130434782608696
+4,2300,false_positive_rate,0.004347826086956522
+5,2300,false_positive_rate,0.0

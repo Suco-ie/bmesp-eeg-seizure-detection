@@ -1,0 +1,42 @@
+{
+  "row_level_random_split": {
+    "accuracy": 0.9837391304347826,
+    "balanced_accuracy": 0.9733695652173913,
+    "sensitivity_recall": 0.9560869565217391,
+    "specificity": 0.9906521739130435,
+    "precision_ppv": 0.962363238512035,
+    "f1": 0.9592148309705562,
+    "roc_auc": 0.9973882797731569,
+    "average_precision": 0.9918791662819549,
+    "brier": 0.0127596627961121,
+    "tn": 9114,
+    "fp": 86,
+    "fn": 101,
+    "tp": 2199
+  },
+  "recording_disjoint": {
+    "accuracy": 0.9789565217391304,
+    "balanced_accuracy": 0.9664673913043478,
+    "sensitivity_recall": 0.9456521739130435,
+    "specificity": 0.9872826086956522,
+    "precision_ppv": 0.9489528795811518,
+    "f1": 0.9472996515679443,
+    "roc_auc": 0.9951311672967863,
+    "average_precision": 0.9859761996994362,
+    "brier": 0.016197794929979147,
+    "tn": 9083,
+    "fp": 117,
+    "fn": 125,
+    "tp": 2175
+  },
+  "gaps_row_minus_group": {
+    "accuracy": 0.0047826086956521685,
+    "balanced_accuracy": 0.006902173913043486,
+    "sensitivity_recall": 0.01043478260869568,
+    "specificity": 0.0033695652173912904,
+    "precision_ppv": 0.01341035893088316,
+    "f1": 0.011915179402611886,
+    "roc_auc": 0.002257112476370615,
+    "average_precision": 0.005902966582518765
+  }
+}
